@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" width="96" height="96">
+  <rect width="96" height="96" rx="16" fill="#141414"/>
+  <text x="50%" y="54%" font-family="system-ui, sans-serif" font-weight="700"
+    font-size="58" fill="#ffffff" text-anchor="middle" dominant-baseline="middle"
+    letter-spacing="-2">ß</text>
+</svg>
