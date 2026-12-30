@@ -208,7 +208,7 @@ function ContactForm() {
     if (!em) errs.email = 'Email is required.'
     else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em)) errs.email = 'Enter a valid email.'
     if (!String(data.get('message')).trim()) errs.message = 'Message is required.'
-    if (!agreed) errs.agreed = 'You must accept the Privacy Policy.'
+    if (!agreed) errs.agreed = 'I am ready to send this message.'
     return errs
   }
 
@@ -289,8 +289,8 @@ function ContactForm() {
           className="mt-[3px] shrink-0 accent-[#141414] cursor-pointer"
         />
         <span className="font-jakarta-regular text-[13px] text-[#141414]/40 leading-[1.5]">
-          * I have read and taken note of the{' '}
-          <span className={`${underline} text-[#141414]/60`}>Privacy Policy</span>.
+          I am ready to send this message.
+
         </span>
       </label>
       {err('agreed')}
