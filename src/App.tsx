@@ -420,7 +420,7 @@ export default function App({ onBackToSplash }: { onBackToSplash?: () => void })
           >
             {about ? "Ja, ich bin's" : (
               <>
-                <span className="md:hidden">Ich liebe Anime und Valorant.</span>
+                <span className="md:hidden">Ich liebe Reisen<br />und Leben</span>
                 <span className="hidden md:inline">Ich liebe Reisen<br />und Leben</span>
               </>
             )}
