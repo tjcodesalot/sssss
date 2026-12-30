@@ -2,7 +2,7 @@ import { useEffect, useRef, useState, type FormEvent, type ChangeEvent } from 'r
 import { parsePhoneNumberWithError, type CountryCode } from 'libphonenumber-js'
 
 const email = 'sshzmtrex@gmail.com'
-const description = 'Anime erzählen vielfältige Geschichten und eröffnen neue Welten. Valorant verbindet Strategie und Teamplay.'
+const description = 'Hallo, ich bin sshzm, ein Entwickler, Gamer und ein wunderschöner, wunderschöner Junge.... :)'
 const controls = 'relative cursor-pointer whitespace-nowrap after:absolute after:inset-x-0 after:top-1/2 after:h-11 after:-translate-y-1/2'
 const mobileTopControl = `${controls} after:-mt-[3px] md:after:mt-0`
 const mobileNavControl = `${controls} after:mt-[3px]`
