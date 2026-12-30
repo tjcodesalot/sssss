@@ -1,21 +1,16 @@
-name: Deploy to GitHub Pages
+name: Deploy to Hack Club Nest
 
 on:
   push:
     branches: [main]
   workflow_dispatch:
 
-permissions:
-  contents: read
-  pages: write
-  id-token: write
-
 concurrency:
-  group: pages
+  group: nest-deploy
   cancel-in-progress: true
 
 jobs:
-  build:
+  deploy:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -33,18 +28,18 @@ jobs:
         run: pnpm install
 
       - name: Build
-        run: pnpm build
+        run: pnpm exec vite build --base=/
 
-      - uses: actions/upload-pages-artifact@v3
-        with:
-          path: dist
+      - name: Set up SSH
+        run: |
+          mkdir -p ~/.ssh
+          echo "${{ secrets.NEST_SSH_KEY }}" > ~/.ssh/nest_key
+          chmod 600 ~/.ssh/nest_key
+          ssh-keyscan -H hackclub.app >> ~/.ssh/known_hosts
 
-  deploy:
-    needs: build
-    runs-on: ubuntu-latest
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
-    steps:
-      - uses: actions/deploy-pages@v4
-        id: deployment
+      - name: Deploy to Nest
+        run: |
+          rsync -avz --delete \
+            -e "ssh -i ~/.ssh/nest_key -o StrictHostKeyChecking=no" \
+            dist/ \
+            ${{ secrets.NEST_USER }}@hackclub.app:~/public/

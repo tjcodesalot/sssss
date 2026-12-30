@@ -176,12 +176,17 @@ function PhoneInput({
   )
 }
 
+const WORKER_URL = 'https://silent-pine-98db.sakshyamadhikari01.workers.dev'
+
 function ContactForm() {
   const [agreed, setAgreed] = useState(false)
   const [sent, setSent] = useState(false)
+  const [sending, setSending] = useState(false)
+  const [sendError, setSendError] = useState('')
   const [errors, setErrors] = useState<Record<string, string>>({})
   const [phoneValue, setPhoneValue] = useState('')
   const [phoneCountry, setPhoneCountry] = useState<CountryCode>('NP')
+  const formRef = useRef<HTMLFormElement>(null)
 
   function validate(data: FormData) {
     const errs: Record<string, string> = {}
@@ -207,23 +212,39 @@ function ContactForm() {
     return errs
   }
 
-  function handleSubmit(e: FormEvent<HTMLFormElement>) {
+  async function handleSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault()
     const data = new FormData(e.currentTarget)
     const errs = validate(data)
     if (Object.keys(errs).length > 0) { setErrors(errs); return }
     setErrors({})
+    setSendError('')
+    setSending(true)
+
     const country = COUNTRIES.find(c => c.code === phoneCountry)
     const fullPhone = `${country?.dial ?? ''}${phoneValue}`
-    const subject = encodeURIComponent('Message from portfolio')
-    const body = encodeURIComponent(
-      `Name: ${data.get('name')}\nPhone: ${fullPhone}\n\n${data.get('message')}`
-    )
-    window.location.href = `mailto:${email}?subject=${subject}&body=${body}`
-    setSent(true)
-    e.currentTarget.reset()
-    setPhoneValue('')
-    setAgreed(false)
+
+    try {
+      const res = await fetch(WORKER_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          name: String(data.get('name')).trim(),
+          phone: fullPhone,
+          email: String(data.get('email')).trim(),
+          message: String(data.get('message')).trim(),
+        }),
+      })
+      if (!res.ok) throw new Error('Send failed')
+      setSent(true)
+      formRef.current?.reset()
+      setPhoneValue('')
+      setAgreed(false)
+    } catch {
+      setSendError('Something went wrong. Please try again or email me directly.')
+    } finally {
+      setSending(false)
+    }
   }
 
   const inputClass = (field: string) =>
@@ -237,7 +258,7 @@ function ContactForm() {
       <span className="text-[#141414]">&#x2713;</span> Message sent — I will get back to you soon.
     </div>
   ) : (
-    <form onSubmit={handleSubmit} className="flex flex-col gap-3" noValidate>
+    <form ref={formRef} onSubmit={handleSubmit} className="flex flex-col gap-3" noValidate>
       <input name="name" type="text" placeholder="Name*" className={inputClass('name')} />
       {err('name')}
 
@@ -273,11 +294,15 @@ function ContactForm() {
         </span>
       </label>
       {err('agreed')}
+      {sendError && (
+        <p className="font-jakarta-regular text-[12px] text-red-500">{sendError}</p>
+      )}
       <button
         type="submit"
-        className={`${underline} self-start font-jakarta-bold font-bold text-[15px] text-[#141414] mt-2 transition-opacity`}
+        disabled={sending}
+        className={`${underline} self-start font-jakarta-bold font-bold text-[15px] text-[#141414] mt-2 transition-opacity ${sending ? 'opacity-40 cursor-not-allowed' : ''}`}
       >
-        Send message
+        {sending ? 'Sending…' : 'Send message'}
       </button>
     </form>
   )
